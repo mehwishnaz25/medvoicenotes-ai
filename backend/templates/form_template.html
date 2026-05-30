@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MedVoiceNotes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            background: #f2f2f2;
+        }
+        h1 {
+            color: #008080;
+        }
+        select, button {
+            padding: 10px;
+            margin: 10px 5px 10px 0;
+            font-size: 16px;
+        }
+        button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #005f5f;
+        }
+        #transcriptBox {
+            background: white;
+            padding: 15px;
+            min-height: 100px;
+            border: 1px solid #ccc;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: monospace;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        #timerDisplay {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <button onclick="window.location.href='/dashboard'" style="background-color: grey; margin-bottom: 15px;">← Back to Dashboard</button>
+    <h1>🎙️ MedVoiceNotes - Real-Time Doctor Notes</h1>
+
+    <label><strong>Select Department:</strong></label><br>
+    <select id="department">
+        <option value="urology">Urology</option>
+        <option value="gynecology">Gynecology</option>
+    </select><br>
+
+    <button onclick="startRecording()">Start Recording</button>
+    <button onclick="stopRecording()">Stop Recording</button>
+    <button onclick="restartRecording()" style="background-color: red;">⟳ Restart</button>
+
+    <h3>Transcript:</h3>
+    <div id="transcriptBox">[Waiting for input...]</div>
+
+    <p id="timerDisplay">⏱️ Recording Time: 0s</p>
+
+    <div id="missingInfo"></div>
+
+    <script>
+        let recognition;
+        let finalTranscript = '';
+        let timerInterval;
+        let seconds = 0;
+
+        if (!('webkitSpeechRecognition' in window)) {
+            alert("Speech Recognition not supported in your browser. Use Google Chrome.");
+        } else {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                console.log("🎤 Mic started");
+                startTimer();
+            };
+            recognition.onerror = (e) => {
+                console.error("Recognition error:", e.error);
+            };
+            recognition.onend = () => {
+                console.log("🎤 Mic stopped");
+                stopTimer();
+            };
+            recognition.onresult = (event) => {
+                let interim = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript + ' ';
+                    } else {
+                        interim += event.results[i][0].transcript;
+                    }
+                }
+                document.getElementById('transcriptBox').textContent = finalTranscript + interim;
+            };
+        }
+
+        function startRecording() {
+            finalTranscript = '';
+            seconds = 0;
+            recognition.start();
+        }
+
+        function stopRecording() {
+            recognition.stop();
+            analyzeTranscript();
+        }
+
+        function restartRecording() {
+            finalTranscript = '';
+            document.getElementById('transcriptBox').textContent = '[Waiting for input...]';
+            document.getElementById('missingInfo').innerHTML = '';
+            document.getElementById('timerDisplay').textContent = '⏱️ Recording Time: 0s';
+            stopTimer();
+        }
+
+        function startTimer() {
+            document.getElementById('timerDisplay').textContent = '⏱️ Recording Time: 0s';
+            timerInterval = setInterval(() => {
+                seconds++;
+                document.getElementById('timerDisplay').textContent = `⏱️ Recording Time: ${seconds}s`;
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        async function analyzeTranscript() {
+            const department = document.getElementById('department').value;
+            const res = await fetch('/analyze-transcript/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    department: department,
+                    transcript: finalTranscript
+                })
+            });
+            const result = await res.json();
+
+            const transcript = result.transcript;
+            const present = result.present_fields;
+            const missing = result.missing_fields;
+
+            let highlighted = transcript;
+            present.forEach(field => {
+                const keyword = field.split(" ")[0];
+                const regex = new RegExp(keyword, "gi");
+                highlighted = highlighted.replace(regex, `<span style="background: #d4edda; color: #155724; font-weight: bold;">${keyword}</span>`);
+            });
+
+            document.getElementById('transcriptBox').innerHTML = highlighted;
+
+            const filledHtml = present.map(f => `<li style="color: green;">✔ ${f}</li>`).join('');
+            const missingHtml = missing.length
+                ? missing.map(f => `<li style="color: red;">✖ ${f}</li>`).join('')
+                : `<p style='color: green;'>✅ No fields are missing. All required information is present.</p>`;
+
+            document.getElementById('missingInfo').innerHTML =
+                `<h3>✅ Present Fields:</h3><ul>${filledHtml}</ul><h3>❌ Missing Fields:</h3><ul>${missingHtml}</ul>`;
+
+            const saveBtn = document.createElement("button");
+            saveBtn.textContent = "💾 Save Note";
+           saveBtn.onclick = async function () {
+    const patient = prompt("Enter patient name:");
+    if (!patient) return alert("Patient name required!");
+    const dept = document.getElementById('department').value;
+    const res = await fetch('/save-note/', {
+        method: 'POST',
+        body: new URLSearchParams({
+            department: dept,
+            patient_name: patient,
+            transcript: finalTranscript
+        })
+    });
+    const result = await res.json();
+    alert(result.message + "\\nYou can view it on the dashboard.");
+};
+
+            document.getElementById('missingInfo').appendChild(saveBtn);
+        }
+    </script>
+</body>
+</html>

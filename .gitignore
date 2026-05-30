@@ -1,0 +1,23 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+.env
+
+# IDE/editor files
+.vscode/
+.idea/
+
+# Local note storage
+backend/notes/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

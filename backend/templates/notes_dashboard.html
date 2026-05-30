@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Past Notes</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 40px;
+            background-color: #f2f2f2;
+        }
+        h1 {
+            color: #008080;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 40px;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ccc;
+        }
+        th {
+            background-color: #e0f2f1;
+        }
+        button {
+            background-color: #008080;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .voice-btn {
+            font-size: 24px;
+            background-color: #ff7043;
+            border-radius: 50%;
+            padding: 15px 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>📁 Past Notes</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Patient Name</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for note in notes %}
+            <tr>
+                <td>{{ note.patient }}</td>
+                <td>{{ note.datetime.split()[0] }}</td>
+                <td>{{ note.datetime.split()[1] }}</td>
+                <td>
+                    <form method="get" action="/view-note">
+                        <input type="hidden" name="filename" value="{{ note.filename }}">
+                        <button type="submit">View</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <h3>Start a New Note</h3>
+    <button class="voice-btn" onclick="window.location.href='/form'">🎤</button>
+</body>
+</html>

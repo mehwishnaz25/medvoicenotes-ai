@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head><title>Edit Note</title></head>
+<body style="font-family: Arial; padding: 30px;">
+    <h1>✏️ Edit Note</h1>
+    <form method="post" action="/update-note/">
+        <input type="hidden" name="filename" value="{{ filename }}">
+        {% for key, value in fields.items() if key != 'Transcript' %}
+            <label>{{ key }}:</label><br>
+            <input type="text" name="{{ key }}" value="{{ value }}" style="width: 100%; padding: 5px;"><br><br>
+        {% endfor %}
+        <label>Transcript:</label><br>
+        <textarea name="transcript" rows="8" style="width: 100%;">{{ fields["Transcript"] }}</textarea><br><br>
+        <button type="submit">💾 Save Changes</button>
+    </form>
+    <button onclick="window.location.href='/dashboard'">← Cancel</button>
+</body>
+</html>

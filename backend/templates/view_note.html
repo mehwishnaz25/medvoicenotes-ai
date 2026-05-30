@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Note Detail</title>
+    <style>
+        body { font-family: Arial; padding: 40px; background-color: #fdfdfd; }
+        h1 { color: #008080; }
+        .label { font-weight: bold; color: #333; }
+        .value { margin-bottom: 15px; }
+        .transcript {
+            background: #f3f3f3;
+            border-left: 4px solid #008080;
+            padding: 15px;
+            white-space: pre-wrap;
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #008080;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>📝 Note Details</h1>
+
+    {% for key, value in fields.items() if key != 'Transcript' and value != 'Not Extracted' %}
+        <div class="value"><span class="label">{{ key }}:</span> {{ value }}</div>
+    {% endfor %}
+
+    <div class="value">
+        <span class="label">Transcript:</span>
+        <div class="transcript">{{ fields["Transcript"] }}</div>
+    </div>
+
+    <button onclick="window.location.href='/dashboard'">← Back to Dashboard</button>
+</body>
+</html>
