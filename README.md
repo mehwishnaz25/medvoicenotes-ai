@@ -1,10 +1,10 @@
-# MedVoiceNotes AI
+# MedVoiceNotes
 
 A FastAPI web app for saving, editing, and viewing medical notes using voice-to-text dictation with template-based field extraction.
 
 ## About the Project
 
-MedVoiceNotes AI helps healthcare professionals quickly document patient information by voice. The app captures voice dictation, converts it to text, and automatically extracts key medical fields into structured note templates. You can then edit, review, and save these notes locally.
+MedVoiceNotes helps healthcare professionals quickly document patient information by voice. The app captures voice dictation, converts it to text, and automatically extracts key medical fields into structured note templates. You can then edit, review, and save these notes locally.
 
 ## Key Features
 
