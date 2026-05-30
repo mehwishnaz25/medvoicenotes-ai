@@ -8,6 +8,7 @@ A simple FastAPI-based medical notes web app for saving, editing, and viewing vo
 - `backend/templates/`: Jinja2 templates for landing page, forms, dashboard, and note views.
 - `requirements.txt`: Python dependencies.
 - `.gitignore`: ignores `venv`, IDE files, caches, and local `backend/notes/` data.
+- `LICENSE`: MIT open source license.
 
 ## Setup
 
