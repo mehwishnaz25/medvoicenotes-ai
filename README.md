@@ -1,61 +1,54 @@
 # MedVoiceNotes AI
 
-A simple FastAPI-based medical notes web app for saving, editing, and viewing voice-transcript notes with template-based field extraction.
+A FastAPI web app for saving, editing, and viewing medical notes using voice-to-text dictation with template-based field extraction.
 
-## What it includes
+## About the Project
 
-- `backend/main.py`: FastAPI application with HTML routes and note storage.
-- `backend/templates/`: Jinja2 templates for landing page, forms, dashboard, and note views.
-- `requirements.txt`: Python dependencies.
-- `.gitignore`: ignores `venv`, IDE files, caches, and local `backend/notes/` data.
-- `LICENSE`: MIT open source license.
+MedVoiceNotes AI helps healthcare professionals quickly document patient information by voice. The app captures voice dictation, converts it to text, and automatically extracts key medical fields into structured note templates. You can then edit, review, and save these notes locally.
 
-## Setup
+## Key Features
 
-1. Create a virtual environment:
+- **Voice-to-Text Dictation**: Uses your browser's built-in voice recognition to capture clinical notes hands-free.
+- **Template-Based Field Extraction**: Automatically extracts relevant fields (Patient ID, Diagnosis, Medication, etc.) from your dictation.
+- **Visual Field Status**: 
+  - Green highlights show fields that were successfully extracted
+  - Red highlights show missing fields that need to be filled in manually
+- **Local Note Storage**: All notes are saved locally on your machine in `backend/notes/` and kept private.
+- **Easy Editing & Viewing**: Edit existing notes or view them in a clean dashboard interface.
+- **Multiple Departments**: Choose from templates for Urology, Gynecology, and more.
 
+## Setup Instructions
+
+### Step 1: Create a Virtual Environment
 ```powershell
 python -m venv venv
 ```
 
-2. Activate it:
-
+### Step 2: Activate the Virtual Environment (Windows)
 ```powershell
 venv\Scripts\activate
 ```
 
-3. Install dependencies:
-
+### Step 3: Install Dependencies
 ```powershell
 pip install -r requirements.txt
 ```
 
-4. Run the app from the `backend` folder:
-
+### Step 4: Run the App (from the root folder)
 ```powershell
-cd backend
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-5. Open the app:
+### Step 5: Open the App
+- **Landing Page**: http://127.0.0.1:8000
+- **Dashboard**: http://127.0.0.1:8000/dashboard
 
-- http://127.0.0.1:8000
-- Dashboard: http://127.0.0.1:8000/dashboard
+## Project Notes
 
-## Notes
+- **Local Data Storage**: All medical notes are saved in `backend/notes/` and are kept on your machine only.
+- **Privacy**: The `.gitignore` file excludes the `backend/notes/` folder from version control, so your local notes will never be accidentally pushed to GitHub or shared publicly.
+- **Requirements**: This project uses FastAPI, Uvicorn, Jinja2, and Python 3.7+.
 
-- Local notes are stored in `backend/notes/`.
-- The app expects to be started from the `backend` directory so the `templates/` folder is found.
+## License
 
-## Publish to GitHub
-
-1. Create a new repository on GitHub.
-2. Add the remote and push:
-
-```powershell
-git remote add origin https://github.com/<your-username>/<repo-name>.git
-git branch -M main
-git push -u origin main
-```
-
-If you want, I can also add a license file such as `LICENSE` next.
+This project is licensed under the MIT License. See the `LICENSE` file for details.
